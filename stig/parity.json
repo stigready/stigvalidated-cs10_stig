@@ -7,7 +7,7 @@
   "datastream_sha256": "6b9eef32735350ff7a7aad86015de660ec150e09970659e8e2d2bf48857c7d7d",
   "datastream_override": null,
   "stigforge_commit": "ac036b8e6b054164789f8324024b86941d1cae39",
-  "stigvalidated_commit": "7f12ad049f0f22b275132f0312de29f53c221e83",
+  "stigvalidated_commit": "908a4e46013873029f8f4eb5cdd133a9bac52469",
   "stigvalidated_dirty": false,
   "generator_version": "0.3.1",
   "role_rules": 420,
