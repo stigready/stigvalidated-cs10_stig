@@ -11,7 +11,7 @@ regenerated commit.
 
 Each folder below is one CINC profile for one benchmark level. Each has one control for every SSG rule the role
 applies at that level, and each control evaluates that rule's OVAL check from SSG 0.1.83 (`ssg-cs10-ds.xml`). The controls are
-generated from the scanner's check, never from the role's Ansible, so the role cannot grade itself. Generated against StigForge commit `ac036b8e6b054164789f8324024b86941d1cae39`, by StigReady's generator at `7f12ad049f0f` (generator 0.3.1).
+generated from the scanner's check, never from the role's Ansible, so the role cannot grade itself. Generated against StigForge commit `ac036b8e6b054164789f8324024b86941d1cae39`, by StigReady's generator at `908a4e460138` (generator 0.3.1).
 
 **The folder name is the role's `stigforge_profile` value.** Use the folder that matches the level you applied the
 role with. If you didn't set `stigforge_profile`, the role applied `stig`.

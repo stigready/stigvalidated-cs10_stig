@@ -1073,9 +1073,22 @@ module OvalEval
       raise Unsupported, "recurse #{rec}" unless %w[directories symlinks\ and\ directories].include?(rec)
 
       depth = (b["max_depth"] || "-1").to_i
-      same_fs = (b["recurse_file_system"] || "all") != "all"
-      # 'local' and 'defined' both keep to the starting filesystem for our purposes; a cloud
-      # guest has no network mounts under the paths SSG walks. Stated, not assumed silently.
+      fs = b["recurse_file_system"] || "all"
+      raise Unsupported, "recurse_file_system #{fs}" unless %w[all local defined].include?(fs)
+
+      # 'local' crosses into every other local filesystem mounted below the start, as OpenSCAP's
+      # oval_fts does (src/OVAL/probes/oval_fts.c, fsdev.c): a separate /var or /home, tmpfs, and
+      # bind mounts such as a container's /alloc/logs. Only 'defined' stays on the starting one.
+      # Treating 'local' as 'defined' passed dir_perms_world_writable_root_owned on cs10 STIG
+      # (2026-12-29) where OpenSCAP failed it on the /alloc/logs bind mount.
+      if fs == "local"
+        # The walk prunes non-local mount points by path, which a followed symlink would step
+        # around. No SSG 0.1.83 object combines the two; one that does errors rather than guesses.
+        raise Unsupported, "recurse #{rec} with recurse_file_system local" unless rec == "directories"
+
+        return LocalFs.recurse(host, dirs, depth).uniq
+      end
+      same_fs = fs == "defined"
       dirs.flat_map do |d|
         [d] + host.find(d, max_depth: depth, min_depth: 1, type: "d", same_fs: same_fs,
                            follow: rec.start_with?("symlinks")).map { |r| r[:path] }

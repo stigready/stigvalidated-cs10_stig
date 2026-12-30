@@ -130,6 +130,59 @@ module OvalEval
     end
   end
 
+  # Which filesystems recurse_file_system="local" walks, classified as OpenSCAP classifies them
+  # (src/OVAL/probes/fsdev.c is_local_fs, 1.4.6): everything is local except autofs, proc, sysfs
+  # and the network filesystems below, with a "fuse." prefix ignored. So tmpfs, devtmpfs,
+  # overlay, squashfs and bind mounts of a local filesystem ARE walked. A non-local directory is
+  # left out whole, the mount point itself included, and so is a start directory on one
+  # (oval_fts.c _oval_fts_is_local). Both hosts share this, so the fixtures prove it.
+  #
+  # The non-local mount points below a start are pruned by path in the one walk, so the walk
+  # stays a single guest command and never touches a network mount.
+  module LocalFs
+    module_function
+
+    NON_LOCAL = %w[autofs proc sysfs afs auristorfs ceph cifs smb3 smbfs sshfs ncpfs ncp nfs nfs4
+                   gfs gfs2 glusterfs gpfs pvfs2 ocfs2 lustre davfs panfs].freeze
+
+    def local?(fs_type)
+      t = fs_type.to_s
+      return false if t == "autofs"
+
+      !NON_LOCAL.include?(t.delete_prefix("fuse."))
+    end
+
+    # { mount point => local? }; a later entry on the same point covers the earlier one
+    # (an automounted filesystem over its autofs trigger).
+    def table(mounts) = mounts.to_h { |m| [m[:mount_point], local?(m[:fs_type])] }
+
+    def under?(path, dir) = dir == "/" ? path != "/" : path.start_with?("#{dir}/")
+
+    # [d and every directory below it on a local filesystem] for each d.
+    def recurse(host, dirs, depth)
+      return [] if dirs.empty?
+
+      tab = table(host.mounts)
+      remote = tab.reject { |_, loc| loc }.keys
+      host.canonical_many(dirs.reject { |d| d == "/" }) unless remote.empty?
+      dirs.flat_map do |d|
+        prune = []
+        unless remote.empty?
+          real = d == "/" ? "/" : (host.canonical(d) || d)
+          real = real.sub(%r{(?<=.)/+\z}, "")
+          at = tab.keys.select { |m| m == real || under?(real, m) }.max_by(&:length)
+          next [] if at && !tab[at]
+
+          # mount points are canonical; the walk reports paths under the name asked for
+          base = d.sub(%r{/\z}, "")
+          prune = remote.select { |m| under?(m, real) }.map { |m| base + m.delete_prefix(real == "/" ? "" : real) }.sort
+        end
+        opts = prune.empty? ? {} : { prune: prune }
+        [d] + host.find(d, max_depth: depth, min_depth: 1, type: "d", **opts).map { |r| r[:path] }
+      end
+    end
+  end
+
   class InspecHost
     # One record per path, NUL-terminated, the path LAST: a file name may hold a newline or a tab (only NUL and /
     # are impossible), and a name like "x\n/etc/shadow\tfile\t0..." in a walked directory forged a record --
@@ -210,8 +263,9 @@ module OvalEval
       @cache[key] = yield
     end
 
-    def find(dir, max_depth:, min_depth: 0, type: nil, same_fs: false, follow: false)
-      opts = { max_depth: max_depth, min_depth: min_depth, type: type, same_fs: same_fs, follow: follow }
+    def find(dir, max_depth:, min_depth: 0, type: nil, same_fs: false, follow: false, prune: nil)
+      opts = { max_depth: max_depth, min_depth: min_depth, type: type, same_fs: same_fs, follow: follow,
+               prune: prune }
       memo(find_key(dir, opts)) do
         cmd = find_cmd(dir, opts)
         label = "#{dir} #{cmd[3..-3].join(" ")}"
@@ -286,7 +340,7 @@ module OvalEval
     end
 
     def find_key(dir, opts)
-      [:find, dir, opts[:max_depth], opts[:min_depth], opts[:type], opts[:same_fs], opts[:follow]]
+      [:find, dir, opts[:max_depth], opts[:min_depth], opts[:type], opts[:same_fs], opts[:follow], opts[:prune]]
     end
 
     def find_cmd(dir, opts)
@@ -301,6 +355,11 @@ module OvalEval
       cmd += ["-maxdepth", opts[:max_depth].to_s] if opts[:max_depth].to_i >= 0
       # a walk from / never descends the kernel pseudo-filesystems
       cmd << "\\( -path /proc -o -path /sys \\) -prune -o" if dir == "/"
+      if opts[:prune]
+        # -path takes a glob: escape its metacharacters so each entry names exactly one path
+        pats = opts[:prune].map { |p| "-path #{Shellwords.escape(p.gsub(/[\\*?\[\]]/) { |c| "\\#{c}" })}" }
+        cmd << "\\( #{pats.join(" -o ")} \\) -prune -o"
+      end
       cmd += ["-type", "d"] if opts[:type] == "d"
       cmd + ["-printf", Shellwords.escape(FMT)]
     end
@@ -341,6 +400,24 @@ module OvalEval
       memo([:canonical, path]) do
         out = sh("readlink -f -- #{Shellwords.escape(path)} 2>/dev/null").chomp
         out.empty? ? nil : out
+      end
+    end
+
+    # Fill canonical()'s cache for many paths in a few round trips (a walk per user's home).
+    def canonical_many(paths)
+      todo = paths.uniq.reject { |p| @cache.key?([:canonical, p]) }
+      return if todo.size < 2
+
+      # at most 8 KiB of paths a call, so even heavy escaping stays far below MAX_ARG_STRLEN
+      size = 0
+      todo.slice_when { |a, b| (size += a.bytesize) + b.bytesize > 8192 && (size = 0) }.each do |slice|
+        out = sh("for p in #{slice.map { |p| Shellwords.escape(p) }.join(" ")}; do " \
+                 "c=$(readlink -f -- \"$p\" 2>/dev/null) || c=; printf '%s\\0' \"$c\"; done", strict: true)
+        got = out.split("\0", -1)
+        got.pop
+        raise EvalError, "readlink returned #{got.size} paths for #{slice.size}" unless got.size == slice.size
+
+        slice.zip(got) { |p, c| @cache[[:canonical, p]] = c.empty? ? nil : c }
       end
     end
 
@@ -393,7 +470,10 @@ module OvalEval
         next nil unless opts
 
         { device: unoctal(dev), mount_point: unoctal(mp), fs_type: fs, options: opts.split(",") }
-      end.compact
+      end.compact.tap do |t|
+        # an empty table would make every filesystem look local to a 'local' walk
+        raise EvalError, "/proc/mounts returned nothing" if t.empty?
+      end
     end
 
     def unoctal(s)
@@ -578,7 +658,7 @@ module OvalEval
 
     # A starting point that is a symlink is walked through its link INSIDE the fixture (find -H,
     # OpenSCAP's FTS_COMFOLLOW); paths are reported under the name asked for.
-    def find(dir, max_depth:, min_depth: 0, type: nil, same_fs: false, follow: false)
+    def find(dir, max_depth:, min_depth: 0, type: nil, same_fs: false, follow: false, prune: nil)
       seen = {}
       walk = File.symlink?(real(dir)) ? canonical(dir) : dir
       return [] if walk.nil?
@@ -593,6 +673,7 @@ module OvalEval
           rel = walk == dir ? at : dir.chomp("/") + at.delete_prefix(walk.chomp("/"))
           depth = rel == dir ? 0 : rel.delete_prefix(dir.chomp("/")).count("/")
           Find.prune if max_depth.to_i >= 0 && depth > max_depth.to_i
+          Find.prune if prune&.include?(rel)
           next if depth < min_depth || seen.key?(rel)
 
           r = rec(at)
@@ -635,6 +716,8 @@ module OvalEval
       t = File.expand_path(t, File.dirname(path)) unless t.start_with?("/")
       canonical(t, depth + 1)
     end
+
+    def canonical_many(_paths) = nil
 
     def acl?(path) = (@facts["acl"] || []).include?(path)
 
