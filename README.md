@@ -3,7 +3,7 @@
 StigValidated: an independent CINC Auditor (InSpec-compatible) check of a host hardened with the StigForge role
 [`cs10_stig`](https://github.com/stigready/cs10-stig) release `v0.3.58`.
 
-Generated from StigForge role cs10_stig v0.3.58 (stigforge ac036b8e6b054164789f8324024b86941d1cae39).
+Generated from StigForge role cs10_stig v0.3.58 (stigforge ba05d3f02e5aeb72e500b10812063072e4d338b5).
 
 **This repo is generated. Do not edit it by hand.** Report problems as
 [issues](https://github.com/stigready/stigvalidated-cs10_stig/issues); fixes are made in StigReady's generator and published here as a
@@ -11,14 +11,14 @@ regenerated commit.
 
 Each folder below is one CINC profile for one benchmark level. Each has one control for every SSG rule the role
 applies at that level, and each control evaluates that rule's OVAL check from SSG 0.1.83 (`ssg-cs10-ds.xml`). The controls are
-generated from the scanner's check, never from the role's Ansible, so the role cannot grade itself. Generated against StigForge commit `ac036b8e6b054164789f8324024b86941d1cae39`, by StigReady's generator at `908a4e460138` (generator 0.3.1).
+generated from the scanner's check, never from the role's Ansible, so the role cannot grade itself. Generated against StigForge commit `ba05d3f02e5aeb72e500b10812063072e4d338b5`, by StigReady's generator at `908a4e460138` (generator 0.3.1).
 
 **The folder name is the role's `stigforge_profile` value.** Use the folder that matches the level you applied the
 role with. If you didn't set `stigforge_profile`, the role applied `stig`.
 
 | Folder = `stigforge_profile` | SSG profile | rules the role applies | controls | tested | stand-ins | SSG profile selects | selected, not applied by the role |
 |---|---|---|---|---|---|---|---|
-| [`stig/`](stig/) (role default) | `stig` | 420 | 420 | 419 | 1 | 474 | 54 |
+| [`stig/`](stig/) (role default) | `stig` | 425 | 425 | 424 | 1 | 474 | 49 |
 
 
 ### What this profile does not test, and why
@@ -31,13 +31,13 @@ known covers it: a StigForge coverage gap or a control still to be written. `owe
 quietly presumed covered.
 
 <details>
-<summary><code>stig/</code>: 54 rules OpenSCAP scores that this profile does not test (`exempt:cloud-ami` 15, `hold:cloud-ami` 4, `owed` 35)</summary>
+<summary><code>stig/</code>: 49 rules OpenSCAP scores that this profile does not test (`exempt:cloud-ami` 15, `hold:cloud-ami` 4, `owed` 30)</summary>
 
 | Why | Rules | Which |
 |---|---:|---|
 | `exempt:cloud-ami` | 15 | `configure_opensc_card_drivers`, `dconf_gnome_screensaver_idle_delay`, `dconf_gnome_session_idle_user_locks`, `grub2_admin_username`, `grub2_password`, `install_smartcard_packages`, `installed_OS_is_vendor_supported`, `package_opensc_installed`, `package_pcsc-lite_installed`, `package_subscription-manager_installed`, `rsyslog_remote_loghost`, `sssd_certificate_verification`, `sssd_enable_certmap`, `sssd_enable_smartcards`, `sudo_remove_nopasswd` |
 | `hold:cloud-ami` | 4 | `fapolicy_default_deny`, `network_sniffer_disabled`, `package_firewalld_installed`, `service_firewalld_enabled` |
-| `owed` | 35 | `account_temp_expire_date`, `account_unique_id`, `accounts_authorized_local_users`, `accounts_password_all_shadowed_sha512`, `accounts_user_home_paths_only`, `auditd_audispd_configure_sufficiently_large_partition`, `bios_enable_execution_restrictions`, `chronyd_server_directive`, `configure_firewalld_ports`, `configured_firewalld_default_deny`, `encrypt_partitions`, `file_group_ownership_var_log_audit`, `file_permissions_ungroupowned`, `gid_passwd_group_same`, `group_unique_id`, `harden_sshd_ciphers_openssh_conf_crypto_policy`, `harden_sshd_ciphers_opensshserver_conf_crypto_policy`, `harden_sshd_macs_openssh_conf_crypto_policy`, `harden_sshd_macs_opensshserver_conf_crypto_policy`, `libreswan_approved_tunnels`, `network_configure_name_resolution`, `no_files_unowned_by_user`, `partition_for_home`, `partition_for_tmp`, `partition_for_var`, `partition_for_var_log`, `partition_for_var_log_audit`, `partition_for_var_tmp`, `selinux_all_devicefiles_labeled`, `selinux_context_elevation_for_sudo`, `ssh_keys_passphrase_protected`, `sssd_has_trust_anchor`, `sudo_restrict_privilege_elevation_to_authorized`, `sysctl_crypto_fips_enabled`, `use_pam_wheel_for_su` |
+| `owed` | 30 | `account_temp_expire_date`, `account_unique_id`, `accounts_authorized_local_users`, `accounts_password_all_shadowed_sha512`, `accounts_user_home_paths_only`, `auditd_audispd_configure_sufficiently_large_partition`, `bios_enable_execution_restrictions`, `chronyd_server_directive`, `configure_firewalld_ports`, `configured_firewalld_default_deny`, `encrypt_partitions`, `file_group_ownership_var_log_audit`, `group_unique_id`, `harden_sshd_ciphers_opensshserver_conf_crypto_policy`, `harden_sshd_macs_opensshserver_conf_crypto_policy`, `libreswan_approved_tunnels`, `network_configure_name_resolution`, `no_files_unowned_by_user`, `partition_for_home`, `partition_for_tmp`, `partition_for_var`, `partition_for_var_log`, `partition_for_var_log_audit`, `partition_for_var_tmp`, `selinux_all_devicefiles_labeled`, `selinux_context_elevation_for_sudo`, `ssh_keys_passphrase_protected`, `sssd_has_trust_anchor`, `sudo_restrict_privilege_elevation_to_authorized`, `sysctl_crypto_fips_enabled` |
 
 </details>
 

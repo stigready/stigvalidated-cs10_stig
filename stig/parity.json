@@ -6,17 +6,17 @@
   "datastream": "ssg-cs10-ds.xml",
   "datastream_sha256": "6b9eef32735350ff7a7aad86015de660ec150e09970659e8e2d2bf48857c7d7d",
   "datastream_override": null,
-  "stigforge_commit": "ac036b8e6b054164789f8324024b86941d1cae39",
+  "stigforge_commit": "ba05d3f02e5aeb72e500b10812063072e4d338b5",
   "stigvalidated_commit": "908a4e46013873029f8f4eb5cdd133a9bac52469",
   "stigvalidated_dirty": false,
   "generator_version": "0.3.1",
-  "role_rules": 420,
-  "controls": 420,
+  "role_rules": 425,
+  "controls": 425,
   "applied_not_in_datastream": [],
   "standins": [
     "crypto_policy_not_overridden"
   ],
-  "tested": 419,
+  "tested": 424,
   "citation_gaps": {
     "disa": "ssg-cs10-ds.xml carries V- and SV- ids but no DISA STIG id"
   },
@@ -44,14 +44,10 @@
     "encrypt_partitions",
     "fapolicy_default_deny",
     "file_group_ownership_var_log_audit",
-    "file_permissions_ungroupowned",
-    "gid_passwd_group_same",
     "group_unique_id",
     "grub2_admin_username",
     "grub2_password",
-    "harden_sshd_ciphers_openssh_conf_crypto_policy",
     "harden_sshd_ciphers_opensshserver_conf_crypto_policy",
-    "harden_sshd_macs_openssh_conf_crypto_policy",
     "harden_sshd_macs_opensshserver_conf_crypto_policy",
     "install_smartcard_packages",
     "installed_OS_is_vendor_supported",
@@ -80,8 +76,7 @@
     "sssd_has_trust_anchor",
     "sudo_remove_nopasswd",
     "sudo_restrict_privilege_elevation_to_authorized",
-    "sysctl_crypto_fips_enabled",
-    "use_pam_wheel_for_su"
+    "sysctl_crypto_fips_enabled"
   ],
   "not_applied_classified": {
     "account_temp_expire_date": "owed",
@@ -100,14 +95,10 @@
     "encrypt_partitions": "owed",
     "fapolicy_default_deny": "hold:cloud-ami",
     "file_group_ownership_var_log_audit": "owed",
-    "file_permissions_ungroupowned": "owed",
-    "gid_passwd_group_same": "owed",
     "group_unique_id": "owed",
     "grub2_admin_username": "exempt:cloud-ami",
     "grub2_password": "exempt:cloud-ami",
-    "harden_sshd_ciphers_openssh_conf_crypto_policy": "owed",
     "harden_sshd_ciphers_opensshserver_conf_crypto_policy": "owed",
-    "harden_sshd_macs_openssh_conf_crypto_policy": "owed",
     "harden_sshd_macs_opensshserver_conf_crypto_policy": "owed",
     "install_smartcard_packages": "exempt:cloud-ami",
     "installed_OS_is_vendor_supported": "exempt:cloud-ami",
@@ -136,15 +127,14 @@
     "sssd_has_trust_anchor": "owed",
     "sudo_remove_nopasswd": "exempt:cloud-ami",
     "sudo_restrict_privilege_elevation_to_authorized": "owed",
-    "sysctl_crypto_fips_enabled": "owed",
-    "use_pam_wheel_for_su": "owed"
+    "sysctl_crypto_fips_enabled": "owed"
   },
   "not_applied_by_class": {
     "exempt:cloud-ami": 15,
     "hold:cloud-ami": 4,
-    "owed": 35
+    "owed": 30
   },
-  "supplement_tasks_owed_hand_authored_controls": 2,
+  "supplement_tasks_owed_hand_authored_controls": 10,
   "task_files": [
     "roles/cs10_stig/tasks/stig.yml"
   ],
@@ -423,11 +413,13 @@
     "file_permissions_sshd_config_not_modified",
     "file_permissions_sshd_private_key",
     "file_permissions_sshd_pub_key",
+    "file_permissions_ungroupowned",
     "file_permissions_var_log",
     "file_permissions_var_log_audit",
     "file_permissions_var_log_messages",
     "firewalld-backend",
     "firewalld_sshd_port_enabled",
+    "gid_passwd_group_same",
     "gnome_gdm_disable_automatic_login",
     "grub2_audit_argument",
     "grub2_audit_backlog_limit_argument",
@@ -436,6 +428,8 @@
     "grub2_page_poison_argument",
     "grub2_pti_argument",
     "grub2_vsyscall_argument",
+    "harden_sshd_ciphers_openssh_conf_crypto_policy",
+    "harden_sshd_macs_openssh_conf_crypto_policy",
     "kernel_module_bluetooth_disabled",
     "kernel_module_can_disabled",
     "kernel_module_sctp_disabled",
@@ -592,6 +586,7 @@
     "sysctl_net_ipv6_conf_default_accept_source_route",
     "tftp_uses_secure_mode_systemd",
     "usbguard_generate_policy",
+    "use_pam_wheel_for_su",
     "wireless_disable_interfaces",
     "xwindows_runlevel_target"
   ]
